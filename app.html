@@ -136,6 +136,22 @@
   .pkd .pick{margin-top:14px}
   .pkd .pick.on{background:#E3F6EA;color:#127A45;box-shadow:none}
 
+
+  .st svg{width:13px;height:13px;margin:-2px 5px 0 -1px;vertical-align:middle;fill:currentColor;stroke:none}
+  .st svg.s{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+  .st svg[style]{transform:rotate(45deg)}
+  /* Yuklarim: qidiruv va filtr */
+  .ldsearch{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin:2px 0 10px}
+  .ldsearch svg{flex:none;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+  .ldsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:inherit}
+  .ldsearch button{flex:none;border:0;background:var(--blue-soft);color:var(--blue);width:24px;height:24px;border-radius:50%;font-size:14px;line-height:1;padding:0;display:none}
+  .ldchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+  .ldchips::-webkit-scrollbar{display:none}
+  .ldchips button{flex:none;border:0;height:38px;padding:0 16px;border-radius:19px;background:var(--card);box-shadow:var(--shadow);font:inherit;font-weight:700;font-size:14px;color:inherit;display:flex;align-items:center;gap:6px}
+  .ldchips button small{font-size:12px;opacity:.65;font-weight:700}
+  .ldchips button.on{background:var(--blue);color:#fff}
+  .ldchips button.on small{opacity:.85}
+
   /* ---------- Kirish ---------- */
   .auth-card{margin:-18px 18px 30px;position:relative;z-index:2;background:var(--card);border-radius:30px;padding:22px 20px 24px;box-shadow:0 14px 34px rgba(11,77,181,.16)}
   .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--blue-soft);border-radius:18px;padding:5px;margin-bottom:20px}
@@ -773,6 +789,8 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
   <div class="section" style="padding-top:calc(env(safe-area-inset-top) + 18px)">
     <div class="section-head"><h2>Yuklarim</h2><span class="count zero" id="count">0</span></div>
     <div id="payBanL"></div>
+    <div class="ldsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg><input id="ldQ" type="search" inputmode="search" autocomplete="off" placeholder="Trek-kod bo'yicha qidirish" oninput="ldSearch(this.value)"><button type="button" id="ldQx" aria-label="Tozalash" onclick="ldSearch('');$('ldQ').value=''">✕</button></div>
+    <div class="ldchips" id="ldChips"></div>
     <div id="allList"></div>
   </div>
 </main>
@@ -835,7 +853,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button onclick="openSoc()"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></span>Ijtimoiy tarmoqlar<span class="arrow">›</span></button>
     <button class="danger" onclick="logout()"><span class="mi"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span>Chiqish</button>
   </div>
-  <div class="ver" onclick="diagTap()">TezPost Cargo · v22</div>
+  <div class="ver" onclick="diagTap()">TezPost Cargo · v23</div>
 </main>
 
 <!-- ===== DEKLARATSIYA ===== -->
@@ -1775,14 +1793,19 @@ const SP_PATH = {
   box:'<svg class="s" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>',
   avia:'<svg viewBox="0 0 24 24" style="transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></svg>',
   avto:'<svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.100 0-2 .9-2 2v11h2c0 1.660 1.340 3 3 3s3-1.340 3-3h6c0 1.660 1.340 3 3 3s3-1.340 3-3h2v-5l-3-4zM6 18.500c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zm13.500-9l1.960 2.500H17V9.500h2.500zm-1.500 9c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500z"/></svg>',
+  sort:'<svg class="s" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.500l9 5 9-5M3 17l9 5 9-5"/></svg>',
   pin:'<svg viewBox="0 0 24 24"><path d="M12 2C8.130 2 5 5.130 5 9c0 5.250 7 13 7 13s7-7.750 7-13c0-3.870-3.130-7-7-7zm0 9.500a2.500 2.500 0 0 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg>',
   ready:'<svg class="s" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M8.500 12l2.500 2.500 4.500-4.500"/></svg>',
   done:'<svg class="s" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'
 };
+function stIcon(d){
+  const m = {new:SP_PATH.wait, china:SP_PATH.box, transit:d.transport === "avia" ? SP_PATH.avia : SP_PATH.avto, sort:SP_PATH.sort, uz:SP_PATH.pin, pickup:SP_PATH.ready, done:SP_PATH.done};
+  return m[d.status] || "";
+}
 function stepsHtml(d){
   const cur = STEP_IDX[d.status] != null ? STEP_IDX[d.status] : 0;
-  const icons = [SP_PATH.wait, SP_PATH.box, d.transport === "avia" ? SP_PATH.avia : SP_PATH.avto, SP_PATH.pin, SP_PATH.ready, SP_PATH.done];
-  const names = ["Kutilmoqda", "Xitoy omborida", d.transport === "avia" ? "Avia: yo'lda" : "Avto: yo'lda", "Punktga yetkazilmoqda", "Punktda", "Topshirildi"];
+  const icons = [SP_PATH.wait, SP_PATH.box, d.transport === "avia" ? SP_PATH.avia : SP_PATH.avto, (d.status === "uz" || d.status === "pickup" || d.status === "done") ? SP_PATH.pin : SP_PATH.sort, SP_PATH.ready, SP_PATH.done];
+  const names = ["Kutilmoqda", "Xitoy omborida", d.transport === "avia" ? "Avia: yo'lda" : "Avto: yo'lda", d.status === "uz" || d.status === "pickup" || d.status === "done" ? "Punktga yetkazilmoqda" : "Saralanmoqda", "Punktda", "Topshirildi"];
   return '<div class="steps6" role="img" aria-label="' + esc(names[cur]) + '">' + icons.map((ic, k)=>
     (k ? '<b class="sl ' + (k <= cur ? "dn" : "") + '"></b>' : "") + '<i class="sp ' + (k < cur ? "dn" : k === cur ? "cur" : "") + '" title="' + esc(names[k]) + '">' + ic + '</i>').join("") + '</div>';
 }
@@ -1881,7 +1904,7 @@ async function pkChoose(id){
 }
 function itemHtml(d){
   return `<div class="item"><div class="ic">${BOX}</div><div class="body">
-    <div class="top"><div class="trkw"><div class="trk">${esc(d.track)}</div><button type="button" class="cpy" aria-label="Trek-kodni nusxalash" onclick="copyTrack(event,'${esc(d.track)}')">${COPY_IC}</button></div><span class="st ${esc(d.status)}">${esc(STATUS[d.status]||d.status)}</span></div>
+    <div class="top"><div class="trkw"><div class="trk">${esc(d.track)}</div><button type="button" class="cpy" aria-label="Trek-kodni nusxalash" onclick="copyTrack(event,'${esc(d.track)}')">${COPY_IC}</button></div><span class="st ${esc(d.status)}">${stIcon(d)}${esc(STATUS[d.status]||d.status)}</span></div>
     ${stepsHtml(d)}
     <div class="chips">${(d.products||[]).map(p=>`<span class="chip">${esc(p.type)} × ${Number(p.qty)||1}</span>`).join("")}</div>
     ${d.note?`<div class="note-line">${esc(d.note)}</div>`:""}
@@ -2115,6 +2138,23 @@ async function txCancel(id){
   catch(e){ toast(e.message || "Xatolik", true); }
 }
 let allShown = 15;
+let ldFilter = "all", ldQuery = "";
+const LD_GROUPS = {all:["Barchasi", null], pickup:["Punktda", ["pickup"]], way:["Yo'lda", ["china","transit","sort","uz"]], done:["Topshirilgan", ["done"]]};
+function ldFiltered(){
+  const q = ldQuery.replace(/\s+/g, "").toLowerCase(), g = LD_GROUPS[ldFilter][1];
+  return declarations.filter(d=>(!g || g.includes(d.status)) && (!q || String(d.track).replace(/\s+/g, "").toLowerCase().includes(q)));
+}
+function ldChipsDraw(){
+  $("ldChips").innerHTML = Object.keys(LD_GROUPS).map(k=>{ const g = LD_GROUPS[k][1], n = g ? declarations.filter(d=>g.includes(d.status)).length : declarations.length;
+    return '<button type="button" class="' + (k === ldFilter ? "on" : "") + '" onclick="ldSet(\'' + k + '\')">' + LD_GROUPS[k][0] + '<small>' + n + '</small></button>'; }).join("");
+}
+function ldSet(k){ ldFilter = k; allShown = 15; ldChipsDraw(); renderAll(); }
+function ldSearch(v){ ldQuery = v || ""; allShown = 15; $("ldQx").style.display = ldQuery ? "block" : "none"; renderAll(); }
+function renderAll(){
+  const f = ldFiltered();
+  const none = '<div class="empty"><b>Hech narsa topilmadi</b><p>Boshqa trek-kod yoki bo\'limni tanlab ko\'ring.</p></div>';
+  $("allList").innerHTML = !declarations.length ? "" : !f.length ? none : f.slice(0, allShown).map(itemHtml).join("") + (f.length > allShown ? `<button class="morebtn" onclick="allShown+=15;renderAll()">Yana ko'rsatish (${f.length - allShown})</button>` : "");
+}
 function renderList(loading){
   const all = declarations;
   const c = $("count"); c.textContent = all.length; c.classList.toggle("zero", !all.length);
@@ -2133,7 +2173,8 @@ function renderList(loading){
       <div><small style="opacity:.85;font-weight:700">Yuk olish kodi</small><div style="font-size:12px;opacity:.85;margin-top:2px">Punktda shu kodni ayting</div></div>
       <b style="font-size:28px;letter-spacing:6px">${pickupCode}</b></div>` : "";
   $("declList").innerHTML = all.length ? codeCard + itemHtml(all[0]) : empty;
-  $("allList").innerHTML = all.length ? all.slice(0, allShown).map(itemHtml).join("") + (all.length > allShown ? `<button class="morebtn" onclick="allShown+=15;renderList()">Yana ko'rsatish (${all.length - allShown})</button>` : "") : empty;
+  if(all.length){ ldChipsDraw(); renderAll(); } else $("allList").innerHTML = empty;
+  document.querySelector("#loads .ldsearch").style.display = document.getElementById("ldChips").style.display = all.length ? "" : "none";
 }
 async function loadList(){
   if(!token || !CONFIGURED) return;
