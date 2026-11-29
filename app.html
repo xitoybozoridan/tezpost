@@ -833,6 +833,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button onclick="editPass()"><span class="mi"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Parolni o'zgartirish<span class="arrow">›</span></button>
     <button onclick="openOferta('profile')"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Ommaviy oferta<span class="arrow">›</span></button>
     <button onclick="openSoc()"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></span>Ijtimoiy tarmoqlar<span class="arrow">›</span></button>
+    <button onclick="pushDiag()" id="diagBtn" style="display:none"><span class="mi"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0"/></svg></span>Bildirishnoma tekshiruvi<span class="arrow">›</span></button>
     <button class="danger" onclick="logout()"><span class="mi"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span>Chiqish</button>
   </div>
   <div class="ver">TezPost Cargo</div>
@@ -2249,12 +2250,36 @@ async function initPush(){
       P.addListener("pushNotificationActionPerformed", a=>{ const d = a && a.notification && a.notification.data; if(d && d.type === "chat") openChat(); else openNotif(); });
     }
     try{ await P.deleteChannel({id:"tezpost"}); }catch(e){}
+    for(const [k, nm] of [["china","Xitoy omborida"],["transit","Jo'natildi"],["sort","Saralanmoqda"],["uz","Punktga yetkazilmoqda"],["pickup","Topshirish punktida"],["done","Topshirildi"]]){
+      try{ await P.createChannel({id:"tp_" + k, name:"Yuk: " + nm, description:"Yuk holati: " + nm, sound:"snd_" + k + ".wav", importance:5, visibility:1, vibration:true, lights:true, lightColor:"#0B4DB5"}); }catch(e){}
+    }
     try{ await P.createChannel({id:"tezpost2", name:"TezPost xabarlari", description:"Yuk holati va yordam javoblari", sound:"tezpost.wav", importance:5, visibility:1, vibration:true, lights:true, lightColor:"#0B4DB5"}); }catch(e){}
     let perm = await P.checkPermissions();
     if(perm.receive !== "granted") perm = await P.requestPermissions();
     if(perm.receive === "granted") await P.register();
   }catch(e){}
 }
+
+
+async function pushDiag(){
+  const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+  let t = "";
+  if(!P){ t = "Bu oddiy brauzer. Tekshiruv faqat o'rnatilgan TezPost ilovasida ishlaydi."; }
+  else{
+    try{ const p = await P.checkPermissions(); t += "Ruxsat: " + p.receive + "\n"; }catch(e){ t += "Ruxsat: xato " + e.message + "\n"; }
+    t += "Telefon kodi: " + (store.get("tp_fcm", "") ? "saqlangan" : "YO'Q") + "\n\nKanallar:\n";
+    try{
+      const r = await P.listChannels(), ch = (r && r.channels) || [];
+      const mine = ch.filter(c=>/^(tp_|tezpost)/.test(c.id));
+      t += mine.length ? mine.map(c=>c.id + " | muhimlik " + c.importance + " | ovoz: " + (c.sound || "YO'Q")).join("\n") : "Hech qanday TezPost kanali yo'q";
+      t += "\n\nJami kanal: " + ch.length;
+    }catch(e){ t += "Kanallar o'qilmadi: " + e.message; }
+  }
+  openSheet({title:"Bildirishnoma tekshiruvi", ok:"Yopish", hint:t, fields:[], onOk: async()=>{}});
+  const h = $("sheetBody").querySelector("p"); if(h) h.style.whiteSpace = "pre-line";
+}
+function diagShow(){ const b = $("diagBtn"); if(b && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) b.style.display = ""; }
+setTimeout(diagShow, 800); setTimeout(diagShow, 2500);
 
 /* ====== Tepadan tortib yangilash (faqat turgan ekran) ====== */
 async function fetchVideos(){
