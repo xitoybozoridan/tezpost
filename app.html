@@ -76,6 +76,66 @@
   .item .when{margin-top:9px;font-size:13px;color:var(--muted)}
   .note-line{margin-top:6px;font-size:14px;color:#44527a}
 
+
+  /* trek nusxalash tugmasi + yuk yo'li (6 bosqich) */
+  .trkw{display:flex;align-items:center;gap:6px;min-width:0}
+  .cpy{flex:none;width:30px;height:30px;border:0;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+  .cpy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cpy:active{transform:scale(.92)}
+  .cpy.ok{background:#E3F6EA;color:#127A45}
+  .steps6{display:flex;align-items:center;margin:11px 0 2px}
+  .steps6 .sl{flex:1;height:3px;border-radius:2px;background:var(--blue-soft)}
+  .steps6 .sl.dn{background:var(--blue)}
+  .steps6 .sp{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:#8FA6D3}
+  .steps6 .sp svg{width:15px;height:15px;fill:currentColor;stroke:none}
+  .steps6 .sp svg.s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .steps6 .sp.dn{background:var(--blue);color:#fff}
+  .steps6 .sp.cur{background:#FF7A00;color:#fff;box-shadow:0 0 0 4px rgba(255,122,0,.18)}
+
+
+  /* punkt tanlash */
+  .brand-sm img{width:98px}
+  .pkpill{margin-top:10px;width:100%;display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;text-align:left;-webkit-tap-highlight-color:transparent}
+  .pkpill:active{background:rgba(255,255,255,.22)}
+  .pkpill .pi{flex:none;width:32px;height:32px;border-radius:10px;background:var(--orange);display:grid;place-items:center}
+  .pkpill .pi svg{width:17px;height:17px;fill:#fff}
+  .pkpill .pt{min-width:0;flex:1}
+  .pkpill small{display:block;font-size:11px;opacity:.78;line-height:1.2}
+  .pkpill b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pkpill .ch{flex:none;width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+  #pkmap{padding:0}
+  .pkhead{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px}
+  .pkhead h2{margin:0;font-size:20px;flex:1}
+  .pkmapw{position:relative;height:calc(100dvh - 64px - env(safe-area-inset-top));min-height:360px;background:#E6ECF5}
+  .pkmapw>div:first-child{height:100%}
+  .pkmk{width:46px;height:46px;border-radius:50%;background:#fff url(icon-192.png) center/cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(5,30,90,.45);position:relative;transition:transform .15s}
+  .pkmk::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top:9px solid #fff;border-bottom:0}
+  .pkmk.sel{transform:scale(1.18);border-color:var(--orange)}
+  .pkmk.sel::after{border-top-color:var(--orange)}
+  .pkmk i{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#16A34A;border:2px solid #fff;display:none;place-items:center}
+  .pkmk.sel i{display:grid}
+  .pkmk i svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  .pkloc{position:absolute;right:12px;bottom:18px;z-index:600;width:46px;height:46px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.28);display:grid;place-items:center}
+  .pkloc svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pkempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);z-index:500;pointer-events:none}
+  .pkd{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+  .pkd .gr{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}
+  .pkd .hd{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .pkd .hd img{width:54px;height:54px;border-radius:16px;flex:none;box-shadow:0 4px 12px rgba(5,30,90,.2)}
+  .pkd .hd h3{margin:0;font-size:19px;line-height:1.25}
+  .pkd .cd{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13px;letter-spacing:.4px}
+  .pkd .rows{background:var(--card);border-radius:20px;padding:4px 14px;box-shadow:var(--shadow)}
+  .pkd .rw{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .pkd .rw:last-child{border:0}
+  .pkd .rw svg{flex:none;width:20px;height:20px;margin-top:1px;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .pkd .rw small{display:block;font-size:12px;color:var(--muted)}
+  .pkd .rw b{display:block;font-size:15px;line-height:1.35;font-weight:700}
+  .pkd .rw a{color:inherit;text-decoration:none}
+  .pkd .open{margin-left:6px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:8px;vertical-align:1px}
+  .pkd .open.y{background:#E3F6EA;color:#127A45}.pkd .open.n{background:#FDE8E8;color:#C62828}
+  .pkd .pick{margin-top:14px}
+  .pkd .pick.on{background:#E3F6EA;color:#127A45;box-shadow:none}
+
   /* ---------- Kirish ---------- */
   .auth-card{margin:-18px 18px 30px;position:relative;z-index:2;background:var(--card);border-radius:30px;padding:22px 20px 24px;box-shadow:0 14px 34px rgba(11,77,181,.16)}
   .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--blue-soft);border-radius:18px;padding:5px;margin-bottom:20px}
@@ -334,7 +394,7 @@
   /* ---------- Bosh sahifa tepasi ---------- */
   .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand-sm{padding:4px 9px;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
-  .brand-sm img{width:112px;max-width:none}
+  .brand-sm img{width:98px;max-width:none}
   .tools{display:flex;gap:8px}
   .tbtn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);display:grid;place-items:center;flex:none}
   .tbtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -686,6 +746,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
       </div>
     </div>
     <div class="hello">Salom, <b id="helloName"></b></div>
+    <button class="pkpill" id="pkPill" onclick="openPkMap()"><span class="pi"><svg viewBox="0 0 24 24"><path d="M12 2C8.130 2 5 5.130 5 9c0 5.250 7 13 7 13s7-7.750 7-13c0-3.870-3.130-7-7-7zm0 9.500a2.500 2.500 0 0 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg></span><span class="pt"><small>Yuk olinadigan punkt</small><b id="pkPillName">Punktni tanlang</b></span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="cta" onclick="openDecl()">Deklaratsiya yaratish <span class="plus">+</span></button>
   </section>
 
@@ -742,6 +803,12 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
 <main id="video" class="screen">
   <div class="vhead"><button class="link back" onclick="show('videos')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button></div>
   <div id="vdet" style="padding-top:10px"></div>
+</main>
+
+<!-- ===== PUNKT XARITASI ===== -->
+<main id="pkmap" class="screen">
+  <div class="pkhead"><button class="link back" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button><h2>Punktni tanlang</h2></div>
+  <div class="pkmapw"><div id="pkMapEl"></div><button class="pkloc" aria-label="Men turgan joy" onclick="pkMyLoc()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button><div class="pkempty" id="pkEmpty" style="display:none"></div></div>
 </main>
 
 <!-- ===== OFERTA ===== -->
@@ -861,6 +928,9 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button class="btn-save" id="payOk" onclick="payConfirm()">✓ To'lov qildim</button>
     <button class="cancel" onclick="closePaySheet()">Bekor qilish</button>
   </div>
+</div>
+<div class="sheet-back" id="pkBack" onclick="if(event.target===this)closePkSheet()">
+  <div class="sheet pkd" onclick="event.stopPropagation()"><div class="gr"></div><div id="pkBody"></div></div>
 </div>
 <div class="sheet-back" id="tariffBack" onclick="closeTariffs()">
   <div class="sheet" onclick="event.stopPropagation()">
@@ -997,7 +1067,7 @@ function movePill(){
   pill.animate([{transform:"scale(1,1)"},{transform:"scale(1.04,.8)",offset:.35},{transform:"scale(.98,1.08)",offset:.7},{transform:"scale(1,1)"}], {duration:580, easing:"ease-in-out"});
 }
 window.addEventListener("resize", movePill);
-function go(id){ if(addrOpen) setAddrOpen(false, false); if(id==="profile") renderProfile(); show(id); if(id==="home" || id==="loads") loadList(); if(id==="home"){ refreshAddr(); loadTxCard(); } }
+function go(id){ if(addrOpen) setAddrOpen(false, false); if(id==="profile") renderProfile(); show(id); if(id==="home" || id==="loads") loadList(); if(id==="home"){ refreshAddr(); loadTxCard(); pkLoad(); } }
 function openDecl(){ resetForm(); show("decl"); }
 function closeDecl(){ show("home"); }
 function openLoads(){ go("loads"); }
@@ -1281,7 +1351,7 @@ async function submitAuth(){
 
 function enterApp(){
   $("helloName").textContent = (me && me.name || "").split(" ")[0];
-  renderList(); show("home"); loadList(); checkUnread(); refreshAddr(); loadTxCard(); checkOferta(); loadCode(); setTimeout(initPush, 1500);
+  renderList(); show("home"); loadList(); checkUnread(); refreshAddr(); loadTxCard(); pkLoad().then(pkLoadMine); checkOferta(); loadCode(); setTimeout(initPush, 1500);
 }
 function forceLogout(){
   token = null; me = null; declarations = [];
@@ -1699,9 +1769,120 @@ function when(iso){
   if(d.toDateString() === n.toDateString()) return "Bugun, " + hm;
   return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()+", "+hm;
 }
+const STEP_IDX = {new:0, china:1, transit:2, sort:3, uz:3, pickup:4, done:5};
+const SP_PATH = {
+  wait:'<svg viewBox="0 0 24 24"><path d="M6 2v6h.01L6 8.010 10 12l-4 4 .01.01H6V22h12v-5.990h-.01L18 16l-4-4 4-3.990-.01-.01H18V2H6zm10 14.500V20H8v-3.500l4-4 4 4zm-4-5l-4-4V4h8v3.500l-4 4z"/></svg>',
+  box:'<svg class="s" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>',
+  avia:'<svg viewBox="0 0 24 24" style="transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></svg>',
+  avto:'<svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.100 0-2 .9-2 2v11h2c0 1.660 1.340 3 3 3s3-1.340 3-3h6c0 1.660 1.340 3 3 3s3-1.340 3-3h2v-5l-3-4zM6 18.500c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zm13.500-9l1.960 2.500H17V9.500h2.500zm-1.500 9c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 2C8.130 2 5 5.130 5 9c0 5.250 7 13 7 13s7-7.750 7-13c0-3.870-3.130-7-7-7zm0 9.500a2.500 2.500 0 0 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg>',
+  ready:'<svg class="s" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M8.500 12l2.500 2.500 4.500-4.500"/></svg>',
+  done:'<svg class="s" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'
+};
+function stepsHtml(d){
+  const cur = STEP_IDX[d.status] != null ? STEP_IDX[d.status] : 0;
+  const icons = [SP_PATH.wait, SP_PATH.box, d.transport === "avia" ? SP_PATH.avia : SP_PATH.avto, SP_PATH.pin, SP_PATH.ready, SP_PATH.done];
+  const names = ["Kutilmoqda", "Xitoy omborida", d.transport === "avia" ? "Avia: yo'lda" : "Avto: yo'lda", "Punktga yetkazilmoqda", "Punktda", "Topshirildi"];
+  return '<div class="steps6" role="img" aria-label="' + esc(names[cur]) + '">' + icons.map((ic, k)=>
+    (k ? '<b class="sl ' + (k <= cur ? "dn" : "") + '"></b>' : "") + '<i class="sp ' + (k < cur ? "dn" : k === cur ? "cur" : "") + '" title="' + esc(names[k]) + '">' + ic + '</i>').join("") + '</div>';
+}
+const COPY_IC = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const CHECK_IC = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+function copyTrack(ev, track){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const btn = ev && ev.currentTarget, done = ()=>{ if(navigator.vibrate) navigator.vibrate(10); toast("Trek nusxalandi"); if(btn){ btn.classList.add("ok"); btn.innerHTML = CHECK_IC; setTimeout(()=>{ btn.classList.remove("ok"); btn.innerHTML = COPY_IC; }, 1200); } };
+  const fb = ()=>{ try{ const ta = document.createElement("textarea"); ta.value = track; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }catch(e){ toast("Nusxalab bo'lmadi", true); } };
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(track).then(done, fb); else fb(); }catch(e){ fb(); }
+}
+
+/* ====== Punkt tanlash ====== */
+let PKS = [], pkCur = store.get("tp_punkt", null), pkCtl2 = null, pkMarkers = {}, pkSelId = null;
+const PK_PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>';
+const PK_PHONE = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+const PK_FLAG = '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>';
+const PK_CAL = '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const PK_CLK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const PK_CUP = '<svg viewBox="0 0 24 24"><path d="M5 9h12v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>';
+const PK_BLD = '<svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>';
+function pkById(id){ return PKS.find(p=>p.id === id) || null; }
+function pkPillDraw(){
+  const p = pkCur != null ? pkById(pkCur) : null, e = $("pkPillName"); if(!e) return;
+  e.textContent = p ? p.name : "Punktni tanlang";
+}
+async function pkLoad(){
+  if(!CONFIGURED) return;
+  try{ PKS = await rpc("punkts_public") || []; store.set("tp_punkts", PKS); }catch(e){ PKS = store.get("tp_punkts", []) || []; }
+  if(pkCur != null && !pkById(pkCur)) { pkCur = null; store.del("tp_punkt"); }
+  pkPillDraw();
+}
+async function pkLoadMine(){
+  if(!token || !CONFIGURED) return;
+  try{ const r = await rpc("my_punkt", {p_token:token}); const id = r && r.id != null ? Number(r.id) : null;
+    if(id != null){ pkCur = id; store.set("tp_punkt", id); }
+    else if(pkCur != null){ rpc("set_my_punkt", {p_token:token, p_id:pkCur}).catch(()=>{}); }
+    pkPillDraw();
+  }catch(e){}
+}
+function pkOpenNow(p){
+  if(!p.work_from || !p.work_to) return null;
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), t = x => { const a = String(x||"").split(":"); return (+a[0])*60 + (+a[1]||0); };
+  if(m < t(p.work_from) || m >= t(p.work_to)) return false;
+  if(p.lunch_from && p.lunch_to && m >= t(p.lunch_from) && m < t(p.lunch_to)) return false;
+  return true;
+}
+function pkIcon(p){ return L.divIcon({className:"", html:'<div class="pkmk' + (p.id === pkSelId ? " sel" : "") + '" id="pkm' + p.id + '"><i>' + CHECK_IC + '</i></div>', iconSize:[46,55], iconAnchor:[23,55]}); }
+async function openPkMap(){
+  show("pkmap"); pkSelId = pkCur;
+  const w = $("pkMapEl"), ok = PKS.filter(p=>p.lat != null && p.lng != null);
+  if(!PKS.length) await pkLoad();
+  const pts = PKS.filter(p=>p.lat != null && p.lng != null);
+  $("pkEmpty").style.display = pts.length ? "none" : "grid"; $("pkEmpty").textContent = "Punktlar hali xaritaga qo'shilmagan";
+  try{ await TZMap.load(); }catch(e){ w.innerHTML = '<div class="pkempty" style="display:grid">' + esc(e.message) + '</div>'; return; }
+  if(pkCtl2){ try{ pkCtl2.remove(); }catch(e){} pkCtl2 = null; }
+  w.innerHTML = "";
+  const cur = pkCur != null ? pkById(pkCur) : null, c0 = cur && cur.lat != null ? cur : (pts[0] || {lat:40.3834, lng:71.7843});
+  const map = L.map(w, {zoomControl:false, attributionControl:true, tap:false}).setView([c0.lat, c0.lng], pts.length ? 13 : 11);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+  pkCtl2 = map; pkMarkers = {};
+  pts.forEach(p=>{ const m = L.marker([p.lat, p.lng], {icon:pkIcon(p), keyboard:false}).addTo(map); m.on("click", ()=>openPkSheet(p.id)); pkMarkers[p.id] = m; });
+  if(pts.length > 1 && !cur){ map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat, p.lng])), {padding:[60,60], maxZoom:15}); }
+  setTimeout(()=>map.invalidateSize(), 150);
+}
+function pkMarkSel(){ Object.keys(pkMarkers).forEach(id=>{ const p = pkById(+id); if(p) pkMarkers[id].setIcon(pkIcon(p)); }); }
+async function pkMyLoc(){
+  try{ const p = await TZMap.locate(); if(pkCtl2) pkCtl2.setView([p.lat, p.lng], 14); }catch(e){ toast(e.message, true); }
+}
+function openPkSheet(id){
+  const p = pkById(id); if(!p) return;
+  const hrs = p.work_from && p.work_to ? p.work_from + " – " + p.work_to : "", lunch = p.lunch_from && p.lunch_to ? p.lunch_from + " – " + p.lunch_to : "", open = pkOpenNow(p);
+  const row = (ic, lbl, val) => val ? '<div class="rw">' + ic + '<div><small>' + lbl + '</small><b>' + val + '</b></div></div>' : "";
+  const sel = pkCur === p.id;
+  $("pkBody").innerHTML = '<div class="hd"><img src="icon-192.png" alt=""><div><h3>' + esc(p.name) + '</h3>' + (p.code ? '<span class="cd">' + esc(p.code) + '</span>' : "") + '</div></div>'
+    + '<div class="rows">'
+    + row(PK_PIN, "Manzil", esc(p.address || ""))
+    + row(PK_FLAG, "Mo'ljal", esc(p.landmark || ""))
+    + row(PK_PHONE, "Telefon", p.phone ? '<a href="tel:' + esc(String(p.phone).replace(/[^+\d]/g, "")) + '">' + esc(p.phone) + '</a>' : "")
+    + row(PK_CAL, "Ish kunlari", esc(p.work_days || ""))
+    + row(PK_CLK, "Ish vaqti", hrs ? esc(hrs) + (open === null ? "" : '<span class="open ' + (open ? "y" : "n") + '">' + (open ? "Hozir ochiq" : "Hozir yopiq") + '</span>') : "")
+    + row(PK_CUP, "Tushlik", esc(lunch))
+    + '</div>'
+    + '<button class="btn-save pick' + (sel ? " on" : "") + '" id="pkPick" onclick="pkChoose(' + p.id + ')">' + (sel ? "✓ Tanlangan" : "Bu yerdan oling") + '</button>';
+  pkSelId = p.id; pkMarkSel();
+  if(pkCtl2 && p.lat != null) pkCtl2.panTo([p.lat, p.lng]);
+  $("pkBack").classList.add("show");
+}
+function closePkSheet(){ $("pkBack").classList.remove("show"); pkSelId = pkCur; pkMarkSel(); }
+async function pkChoose(id){
+  pkCur = id; store.set("tp_punkt", id); pkPillDraw(); pkSelId = id; pkMarkSel();
+  const b = $("pkPick"); if(b){ b.classList.add("on"); b.textContent = "✓ Tanlangan"; }
+  toast("Punkt tanlandi");
+  if(token && CONFIGURED) rpc("set_my_punkt", {p_token:token, p_id:id}).catch(()=>{});
+  setTimeout(()=>{ closePkSheet(); go("home"); }, 650);
+}
 function itemHtml(d){
   return `<div class="item"><div class="ic">${BOX}</div><div class="body">
-    <div class="top"><div class="trk">${esc(d.track)}</div><span class="st ${esc(d.status)}">${esc(STATUS[d.status]||d.status)}</span></div>
+    <div class="top"><div class="trkw"><div class="trk">${esc(d.track)}</div><button type="button" class="cpy" aria-label="Trek-kodni nusxalash" onclick="copyTrack(event,'${esc(d.track)}')">${COPY_IC}</button></div><span class="st ${esc(d.status)}">${esc(STATUS[d.status]||d.status)}</span></div>
+    ${stepsHtml(d)}
     <div class="chips">${(d.products||[]).map(p=>`<span class="chip">${esc(p.type)} × ${Number(p.qty)||1}</span>`).join("")}</div>
     ${d.note?`<div class="note-line">${esc(d.note)}</div>`:""}
     ${d.weight_kg != null ? `<div class="wline"><span>⚖ ${Math.round(d.weight_kg*1000)/1000} kg</span><span>${Math.round(Number(d.amount)*Number(d.rate||0)).toLocaleString("en-US").replace(/,/g," ")} so'm</span><span class="pd ${d.paid?"yes":"no"}">${d.paid?"To'langan":d.pay_pending?"Tekshirilmoqda":"To'lanmagan"}</span></div>` : ""}
@@ -2029,6 +2210,7 @@ function handleBack(){            // true = ilova ichida ishlandi (history'ni qa
   if($("ofGate").classList.contains("show")) return true;
   if($("lightbox").classList.contains("show")){ closeLightbox(); return true; }
   if($("notifBack").classList.contains("show")){ closeNotif(); return true; }
+  if($("pkBack").classList.contains("show")){ closePkSheet(); return true; }
   const sb = document.querySelector(".sheet-back.show"); if(sb){ sb.classList.remove("show"); return true; }
   const cur = document.querySelector(".screen.active"), id = cur ? cur.id : "auth";
   if(id === "video"){ show("videos"); return true; }
