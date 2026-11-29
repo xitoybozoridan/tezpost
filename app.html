@@ -836,7 +836,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button onclick="pushDiag()" id="diagBtn" style="display:none"><span class="mi"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0"/></svg></span>Bildirishnoma tekshiruvi<span class="arrow">›</span></button>
     <button class="danger" onclick="logout()"><span class="mi"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span>Chiqish</button>
   </div>
-  <div class="ver">TezPost Cargo</div>
+  <div class="ver">TezPost Cargo · v21</div>
 </main>
 
 <!-- ===== DEKLARATSIYA ===== -->
@@ -2278,8 +2278,8 @@ async function pushDiag(){
   openSheet({title:"Bildirishnoma tekshiruvi", ok:"Yopish", hint:t, fields:[], onOk: async()=>{}});
   const h = $("sheetBody").querySelector("p"); if(h) h.style.whiteSpace = "pre-line";
 }
-function diagShow(){ const b = $("diagBtn"); if(b && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) b.style.display = ""; }
-setTimeout(diagShow, 800); setTimeout(diagShow, 2500);
+function diagShow(){ const b = $("diagBtn"); if(b && window.Capacitor) b.style.display = ""; }
+diagShow(); setTimeout(diagShow, 800); setTimeout(diagShow, 2500); setTimeout(diagShow, 6000);
 
 /* ====== Tepadan tortib yangilash (faqat turgan ekran) ====== */
 async function fetchVideos(){
