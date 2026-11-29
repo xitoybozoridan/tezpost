@@ -850,6 +850,12 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <option value="sort">Saralanmoqda</option>
         <option value="uz">Punktga yetkazilmoqda</option>
       </select>
+      <span class="lbl" style="margin-top:10px">Transport turi</span>
+      <select id="bkTr" class="field" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font-size:15px;font-weight:700;background:#fff">
+        <option value="">O'zgartirmaslik</option>
+        <option value="avto">Avto</option>
+        <option value="avia">Avia</option>
+      </select>
     </div>
     <button class="btn" id="bkBtn" onclick="bkSend()" style="width:100%;max-width:420px;margin:0 auto;display:block">Yuklash</button>
     <div id="bkRes"></div>
@@ -3546,6 +3552,19 @@ function xlMapGet(v){
   return xl.map[v];
 }
 function xlMapSet(v, st){ xl.map[v] = st; try{ const m = JSON.parse(localStorage.getItem("tp_xlmap")||"{}"); m[v] = st; localStorage.setItem("tp_xlmap", JSON.stringify(m)); }catch(e){} xlSyncPanel(xl.byCode, +$("xlStatCol").value); }
+async function setTransport(items){
+  for(let i=0;i<items.length;i+=2000) await rpc("admin_set_transport", {p_token:token, p_items:items.slice(i,i+2000)});
+}
+function xlTransportItems(){
+  const ri = xl.head.findIndex(h=>/reys|рейс|flight|transport/i.test(h)); if(ri < 0) return [];
+  const ti = +$("xlTrkCol").value, out = [];
+  (xl.byCode || []).forEach(r=>{
+    const track = String(r[ti] ?? "").trim(), v = String(r[ri] ?? "").toUpperCase();
+    if(!track) return;
+    if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) out.push({track,t:"avia"}); else if(/AVTO|АВТО|CAR|MASHINA/.test(v)) out.push({track,t:"avto"});
+  });
+  return out;
+}
 function xlSyncRows(){
   const ti = +$("xlTrkCol").value, si = +$("xlStatCol").value, wi = +$("xlWtCol").value, useW = $("xlSyW") && $("xlSyW").checked && wi >= 0;
   const out = [];
@@ -3590,9 +3609,10 @@ async function xlSync(){
   let t = {found:0, status_updated:0, weight_updated:0, pending:0};
   try{
     for(let i=0;i<items.length;i+=2000){ const r = await rpc("admin_sync", {p_token:token, p_items:items.slice(i,i+2000)}); for(const k in t) t[k] += r[k] || 0; }
+    let trN = 0; try{ const ti2 = xlTransportItems(); if(ti2.length){ await setTransport(ti2); trN = ti2.length; } }catch(e){ toast("Transport saqlanmadi: SQL 47 ni ishga tushiring", true); }
     lsClear(); beep("done");
     $("xlDone").innerHTML = `<div class="scanbox" style="margin-top:12px"><b style="font-size:16px">Tayyor: ${items.length} ta qator yuborildi</b>
-      <div class="hoinfo" style="margin:8px 0 0;font-size:14px;line-height:1.7">Holati o'zgardi: <b>${t.status_updated}</b><br>Og'irligi yozildi: <b>${t.weight_updated}</b><br>Mijoz hali deklaratsiya qilmagan (saqlandi, qo'shganda avtomatik o'zgaradi): <b>${t.pending}</b>${t.pending ? ` <a href="#" onclick="openOrphans();return false" style="color:var(--blue);font-weight:800">Ko'rish ›</a>` : ""}<br>TezPost'da topilgan yuklar: <b>${t.found}</b></div></div>`;
+      <div class="hoinfo" style="margin:8px 0 0;font-size:14px;line-height:1.7">Holati o'zgardi: <b>${t.status_updated}</b><br>Og'irligi yozildi: <b>${t.weight_updated}</b><br>Mijoz hali deklaratsiya qilmagan (saqlandi, qo'shganda avtomatik o'zgaradi): <b>${t.pending}</b>${t.pending ? ` <a href="#" onclick="openOrphans();return false" style="color:var(--blue);font-weight:800">Ko'rish ›</a>` : ""}<br>TezPost'da topilgan yuklar: <b>${t.found}</b>${trN ? `<br>Avto/Avia belgilandi: <b>${trN}</b>` : ""}</div></div>`;
   }catch(e){ handleErr(e); }
   b.disabled = false; b.textContent = "TezPost'ni yangilash · " + (xl.byCode||[]).length + " ta qator";
 }
@@ -3651,6 +3671,7 @@ async function bkSend(){
   const st = $("bkStatus").value, b = $("bkBtn"); b.disabled = true; b.textContent = "Yuklanmoqda...";
   try{
     const r = await rpc("admin_bulk_tracks", {p_token:token, p_tracks:list, p_status:st});
+    const tr = $("bkTr").value; if(tr){ try{ await setTransport(list.map(t=>({track:t,t:tr}))); }catch(e){ toast("Transport saqlanmadi: SQL 47 ni ishga tushiring", true); } }
     lsClear(); beep("done");
     $("bkRes").innerHTML = `<div class="scanbox" style="margin-top:12px"><b style="font-size:16px">Tayyor: ${r.total} ta trek-kod</b>
       <div class="hoinfo" style="margin:8px 0 0;font-size:14px;line-height:1.7">Holati o'zgardi: <b>${r.updated}</b><br>⏭ Allaqachon shu holatda yoki oldinda: <b>${r.skipped}</b><br>Tizimda hali yo'q (saqlandi, mijoz qo'shganda avtomatik o'zgaradi): <b>${r.pending}</b></div></div>`;
@@ -4223,17 +4244,43 @@ async function loadPk(){
     drawPkForm(); drawPkList(); drawPkErr(errs); checkPk();
   }catch(e){ handleErr(e); }
 }
+let pkLat = null, pkLng = null, pkCtl = null;
+function pkCoordDraw(){ const e = $("pkCoord"); if(e) e.textContent = pkLat != null ? "Joy: " + pkLat.toFixed(5) + ", " + pkLng.toFixed(5) : "Joy hali belgilanmagan (xaritani suring)"; }
+async function initPkMap(){
+  pkCtl = null; const el = $("pkMap"); if(!el) return;
+  const c = pkLat != null ? {lat:pkLat, lng:pkLng, zoom:17} : {lat:40.3834, lng:71.7843, zoom:12};
+  try{ pkCtl = await TZMap.create(el, {lat:c.lat, lng:c.lng, zoom:c.zoom, onChange:(la, lo, u)=>{ if(u === false) return; pkLat = la; pkLng = lo; pkCoordDraw(); }}); }catch(e){}
+}
+async function pkLocate(btn){
+  const o = btn.textContent; btn.textContent = "Aniqlanmoqda…"; btn.disabled = true;
+  try{ const p = await TZMap.locate(); pkLat = p.lat; pkLng = p.lng; if(pkCtl) pkCtl.setView(p.lat, p.lng, 17); pkCoordDraw(); }catch(e){ toast(e.message, true); }
+  btn.textContent = o; btn.disabled = false;
+}
 function drawPkForm(){
   const p = pkEdit ? pkData.find(x=>x.id === pkEdit) : null;
+  pkLat = p && p.lat != null ? Number(p.lat) : null; pkLng = p && p.lng != null ? Number(p.lng) : null;
+  const v = k => esc(p && p[k] != null ? p[k] : "");
+  const inp = (id, ph, k, extra) => `<input id="${id}" placeholder="${ph}" value="${v(k)}" ${extra || ""}>`;
   $("pkForm").innerHTML = `<span class="lbl">${p ? "Punktni tahrirlash" : "Yangi punkt qo'shish"}</span>
     <div class="scanrow" style="margin-bottom:8px"><input id="pkName" placeholder="Punkt nomi (masalan FF-400 Farg'ona)" value="${esc(p ? p.name : "")}"></div>
     <div class="scanrow" style="margin-bottom:8px"><input id="pkLogin" autocapitalize="none" autocomplete="off" placeholder="Login" value="${esc(p ? p.login : "")}"><input id="pkPass" autocomplete="off" placeholder="${p ? "Yangi parol (bo'sh = o'zgarmaydi)" : "Parol (kamida 6 ta)"}"></div>
     <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 2px 10px"><input type="checkbox" id="pkAct" ${!p || p.active ? "checked" : ""} style="width:20px;height:20px"> Faol (kira oladi)</label>
+    <span class="lbl" style="margin-top:8px">Mijozlarga ko'rinadigan ma'lumotlar</span>
+    <div class="scanrow" style="margin-bottom:8px">${inp("pkCode", "Punkt kodi (FF-400)", "code", 'autocapitalize="characters"')}${inp("pkPhone", "Telefon (+998...)", "phone", 'inputmode="tel"')}</div>
+    <div class="scanrow" style="margin-bottom:8px">${inp("pkAddr", "Manzil (ko'cha, uy)", "address")}</div>
+    <div class="scanrow" style="margin-bottom:8px">${inp("pkMark", "Mo'ljal (masalan Optima bank yonida)", "landmark")}</div>
+    <div class="scanrow" style="margin-bottom:8px">${inp("pkDays", "Ish kunlari (Dushanba - Shanba)", "work_days")}</div>
+    <div class="scanrow" style="margin-bottom:4px"><span style="align-self:center;font-size:13px;color:var(--muted);min-width:64px">Ish vaqti</span>${inp("pkWf", "09:00", "work_from", 'type="time"')}${inp("pkWt", "19:00", "work_to", 'type="time"')}</div>
+    <div class="scanrow" style="margin-bottom:8px"><span style="align-self:center;font-size:13px;color:var(--muted);min-width:64px">Tushlik</span>${inp("pkLf", "13:00", "lunch_from", 'type="time"')}${inp("pkLt", "14:00", "lunch_to", 'type="time"')}</div>
+    <span class="lbl" style="margin-top:6px">Xaritadagi joyi (xaritani surib belgini o'rtaga qo'ying)</span>
+    <div class="txamapw"><div id="pkMap" style="width:100%;height:100%"></div></div>
+    <div style="display:flex;gap:8px;margin:8px 0 12px"><button class="btn" style="height:42px;font-size:14px;box-shadow:none;background:#0B4DB5" onclick="pkLocate(this)">Men turgan joy</button><div id="pkCoord" style="flex:1;align-self:center;font-size:12.5px;color:var(--muted)"></div></div>
     <div style="display:flex;gap:8px"><button class="go" style="flex:1" onclick="pkSave()">${p ? "Saqlash" : "Qo'shish"}</button>${p ? `<button class="go" style="background:#8A97B3" onclick="pkEdit=null;drawPkForm()">Bekor</button>` : ""}</div>`;
+  pkCoordDraw(); initPkMap();
 }
 function drawPkList(){
   $("pkList").innerHTML = pkData.length ? pkData.map(p=>`<div class="item"><div class="row1"><b style="flex:1;font-size:16px">${esc(p.name)}</b><span class="chip" style="${p.active ? "" : "background:#FDE8E8;color:#C62828"}">${p.active ? "Faol" : "O'chiq"}</span></div>
-      <div class="chips"><span class="chip">${ico("key",14)}${esc(p.login)}</span><span class="chip">Punktda: ${p.at_punkt}</span><span class="chip">Jami: ${p.total}</span>${p.errors ? `<span class="chip" style="background:#FDE8E8;color:#C62828">Xato: ${p.errors}</span>` : ""}</div>
+      <div class="chips"><span class="chip">${ico("key",14)}${esc(p.login)}</span>${p.code ? `<span class="chip">${esc(p.code)}</span>` : ""}${p.lat != null ? `<span class="chip">${ico("pin",14)}Xaritada</span>` : `<span class="chip" style="background:#FFF3E0;color:#B35A00">Xaritada yo'q</span>`}<span class="chip">Punktda: ${p.at_punkt}</span><span class="chip">Jami: ${p.total}</span>${p.errors ? `<span class="chip" style="background:#FDE8E8;color:#C62828">Xato: ${p.errors}</span>` : ""}</div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="chip" onclick="pkEdit=${p.id};drawPkForm();window.scrollTo(0,0)">✎ Tahrirlash</button><button class="chip" style="color:#C62828" onclick="pkDel(${p.id})">O'chirish</button></div></div>`).join("") : `<div class="empty"><b>Hali punkt yo'q</b><p>Yuqoridan birinchi punktni qo'shing.</p></div>`;
 }
 function drawPkErr(errs){
@@ -4244,7 +4291,9 @@ function drawPkErr(errs){
 }
 async function pkSave(){
   const name = $("pkName").value.trim(), login = $("pkLogin").value.trim(), pass = $("pkPass").value, act = $("pkAct").checked;
-  try{ await rpc("admin_punkt_save", {p_token:token, p_id:pkEdit, p_name:name, p_login:login, p_pass:pass, p_active:act}); toast(pkEdit ? "Saqlandi" : "Punkt qo'shildi"); pkEdit = null; await loadPk(); }
+  const g = id => $(id).value.trim();
+  try{ const r = await rpc("admin_punkt_save", {p_token:token, p_id:pkEdit, p_name:name, p_login:login, p_pass:pass, p_active:act});
+    await rpc("admin_punkt_info_save", {p_token:token, p_id:r.id, p_info:{code:g("pkCode"), phone:g("pkPhone"), address:g("pkAddr"), landmark:g("pkMark"), work_days:g("pkDays"), work_from:g("pkWf"), work_to:g("pkWt"), lunch_from:g("pkLf"), lunch_to:g("pkLt"), lat:pkLat, lng:pkLng}}); toast(pkEdit ? "Saqlandi" : "Punkt qo'shildi"); pkEdit = null; await loadPk(); }
   catch(e){ handleErr(e); }
 }
 async function pkDel(id){
