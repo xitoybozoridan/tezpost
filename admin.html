@@ -3433,9 +3433,12 @@ async function loadReport(){
   const [from, to] = rpRange();
   $("rpBody").innerHTML = '<div class="skel"></div><div class="skel"></div>';
   try{
-    const [r, st] = await Promise.all([
+    const [r, st, tfr] = await Promise.all([
       rpc("admin_report", {p_token:token, p_date_from:from, p_date_to:to}),
-      rpc("admin_stats", {p_token:token, p_date_from:from, p_date_to:to})]);
+      rpc("admin_stats", {p_token:token, p_date_from:from, p_date_to:to}),
+      rpc("admin_report_tariff", {p_token:token, p_date_from:from, p_date_to:to}).catch(()=>[])]);
+    const TFN = {avto:"Avto", avia:"Avia", tp:"TP (VAVA)"};
+    const tfHtml = (tfr||[]).length ? `<div class="info">Tarif bo'yicha</div><div class="scanbox" style="padding:6px 10px"><table class="rtable"><tr><th>Tarif</th><th class="r">Yuk</th><th class="r">Kg</th><th class="r">Summa</th></tr>${tfr.map(x=>`<tr><td>${TFN[x.t]||esc(x.t)}</td><td class="r">${x.cargos}</td><td class="r">${kgf(x.kg)}</td><td class="r">${somN(x.revenue_uzs)}</td></tr>`).join("")}</table></div>` : "";
     const profit = Number(r.revenue_uzs) - Number(r.cost_uzs);
     $("rpBody").innerHTML = `<div class="kpis">
       <div class="kpi big"><small>Sof foyda</small><b>${somN(profit)}</b></div>
@@ -3446,6 +3449,7 @@ async function loadReport(){
       <div class="kpi ${Number(r.debt_uzs)?"warn":""}"><small>To'lanmagan (qarz)</small><b>${somN(r.debt_uzs)}</b></div>
       <div class="kpi"><small>Og'irligi kiritilgan</small><b>${r.weighed} / ${r.cargos}</b></div></div>
       ${statsHtml(st)}
+      ${tfHtml}
       ${r.no_weight ?`<div class="info" style="margin-bottom:10px">Og'irligi kiritilmagan ${r.no_weight} ta yuk hisobga kirmagan. Og'irlikni yuk kartasidagi «» tugmasi yoki Sozlamalar → «Excel'dan ajratish» orqali kiriting.</div>` : ""}
       ${r.months.length ? `<div class="info">Oylar bo'yicha</div><div class="scanbox" style="padding:6px 10px"><table class="rtable"><tr><th>Oy</th><th class="r">Yuk</th><th class="r">Kg</th><th class="r">Summa</th><th class="r">Foyda</th></tr>${r.months.map(m=>`<tr><td>${esc(m.month)}</td><td class="r">${m.cargos}</td><td class="r">${kgf(m.kg)}</td><td class="r">${somN(m.revenue_uzs)}</td><td class="r"><b>${somN(m.profit_uzs)}</b></td></tr>`).join("")}</table></div>` : ""}
       ${r.debtors.length ? `<div class="info">Qarzdorlar (to'lanmagan yuklar)</div><div class="scanbox" style="padding:6px 10px"><table class="rtable"><tr><th>Mijoz</th><th class="r">Yuk</th><th class="r">Kg</th><th class="r">Qarz</th></tr>${r.debtors.map(c=>`<tr style="cursor:pointer" onclick="openCustomer('${esc(c.code)}')"><td><b>${esc(c.code)}</b> ${esc(c.name)}</td><td class="r">${c.cargos}</td><td class="r">${kgf(c.kg)}</td><td class="r"><b style="color:#C62828">${somN(c.debt_uzs)}</b></td></tr>`).join("")}</table></div>` : ""}`;
