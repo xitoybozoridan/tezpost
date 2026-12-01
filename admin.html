@@ -628,6 +628,7 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
 .pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0 4px}.pager button{min-width:40px;height:40px;border:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-weight:800;color:var(--blue);padding:0 12px;cursor:pointer}.pager button.on{background:linear-gradient(180deg,#2E6BE6,#1648B8);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
 .obox .ob{display:flex;gap:8px}.obox .ob button{height:42px;border:0;border-radius:12px;font-weight:800;font-size:14px;padding:0 14px}
 .obox .ob .go2{flex:1;background:linear-gradient(180deg,#2E6BE6,#1648B8);color:#fff}.obox .ob .no2{background:#FDECEC;color:#C62828}
+.rasg{flex:none;width:38px;height:38px;margin-left:6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:#0B4DB5;display:grid;place-items:center;cursor:pointer}
 .rcview{width:100%;margin-top:8px;padding:10px;border:1px solid #0B4DB5;background:#F2F7FE;color:#0B4DB5;border-radius:10px;font:inherit;font-weight:600}
 .txamapw{height:240px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);position:relative;z-index:0}
 .pbox .pbtn button{background:#E8F0FD}
@@ -705,6 +706,15 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <button class="go" style="height:46px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF9322,#F26A00);color:#fff;font-weight:800" onclick="saveRates()">Saqlash</button>
       </div>
       <div class="info" style="margin:8px 0 0">Yangi narx faqat keyin tortiladigan yuklarga ta'sir qiladi. Eski yuklar o'z narxida qoladi.</div>
+      <span class="lbl" style="margin-top:14px">Tariflar ($ / kg) — Excel'dagi "Reys" ustuniga qarab o'zi tanlanadi</span>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">Avto</span><input id="tfAvto" inputmode="decimal" class="xsel" style="padding:0 12px"></div>
+        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">Avia</span><input id="tfAvia" inputmode="decimal" class="xsel" style="padding:0 12px" placeholder="narx"></div>
+        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">VAVA</span><input id="tfVava" inputmode="decimal" class="xsel" style="padding:0 12px" placeholder="narx"></div>
+        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">TP</span><input id="tfTp" inputmode="decimal" class="xsel" style="padding:0 12px"></div>
+        <button class="go" style="height:46px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF9322,#F26A00);color:#fff;font-weight:800" onclick="saveTariffs()">Saqlash</button>
+      </div>
+      <div class="info" style="margin:8px 0 0">Narxi kiritilmagan tarif (Avia/VAVA) Avto narxida hisoblanadi. Reys ustunida AVIA-…, VAVA-…, TP-… yoki AVTO-… yozilgan bo'lsa, shu tarif narxi qo'yiladi.</div>
     </div>
     <div class="pchips" id="rpChips"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px"><button class="go" onclick="expReport(false)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#22A862,#127A45)">⬇ Excel (hisob-kitob)</button><button class="go" onclick="expReport(true)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#3B7BD8,#0B4DB5)">⎙ PDF</button></div>
@@ -855,6 +865,8 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <option value="">O'zgartirmaslik</option>
         <option value="avto">Avto</option>
         <option value="avia">Avia</option>
+        <option value="vava">VAVA</option>
+        <option value="tp">TP</option>
       </select>
     </div>
     <button class="btn" id="bkBtn" onclick="bkSend()" style="width:100%;max-width:420px;margin:0 auto;display:block">Yuklash</button>
@@ -925,6 +937,11 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
     <b style="font-size:17px">Sozlamalar</b>
   </div>
   <div class="wrap">
+    <label class="setrow" style="cursor:pointer">
+      <span class="si" style="background:#E8A100"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.500L19 11h1v6h-1.500a2 2 0 0 1-4 0h-5a2 2 0 0 1-4 0H4v-6zM7.300 11h9.400l-1-3H8.300z"/></svg></span>
+      <span class="st"><b>Taksini yashirish</b><small id="txHideTxt">Mijozlarga vaqtincha ko'rsatmaslik</small></span>
+      <input type="checkbox" id="txHideSw" style="width:24px;height:24px" onchange="txHideSet(this.checked)">
+    </label>
     <button class="setrow" onclick="openPayments()">
       <span class="si" style="background:#127A45"><svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM3 9h18v2H3z"/></svg></span>
       <span class="st"><b>Mijoz to'lovlari <span class="paydot show" id="payDot2" style="position:static;display:none;margin-left:6px;vertical-align:middle"></span></b><small>Karta rekvizitlari va mijozlar yuborgan to'lovlarni tasdiqlash</small></span>
@@ -1170,6 +1187,17 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
   </div>
 </main>
 
+<div class="sheet-back" id="rasBack" onclick="rasClose()" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(10,20,50,.5);align-items:flex-end;justify-content:center">
+  <div onclick="event.stopPropagation()" style="background:var(--bg);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px)">
+    <b style="font-size:18px">Yukni qayta biriktirish</b>
+    <div id="rasInfo" style="margin:10px 0;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:14px;line-height:1.5"></div>
+    <span class="lbl">Yangi mijoz kodi</span>
+    <input id="rasCode" class="xsel" style="padding:0 12px;width:100%" placeholder="Masalan: TP1234" autocapitalize="characters" autocomplete="off">
+    <div class="msg" id="rasMsg" style="min-height:18px;color:#C62828;font-size:13px;margin-top:6px"></div>
+    <button class="btn" id="rasBtn" onclick="rasGo()" style="box-shadow:none">Biriktirish</button>
+    <button onclick="rasClose()" style="width:100%;margin-top:8px;height:44px;border:0;background:transparent;font-weight:700;color:var(--muted)">Bekor qilish</button>
+  </div>
+</div>
 <div class="sheet-back" id="txdBack" onclick="txaDrvClose()" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(10,20,50,.5);align-items:flex-end;justify-content:center">
   <div onclick="event.stopPropagation()" style="background:var(--bg);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px)">
     <b id="txdTitle" style="font-size:18px">Taksichi</b>
@@ -1289,6 +1317,7 @@ function show(id){
   document.body.classList.toggle("in", id !== "login");
   window.scrollTo({top:0,left:0,behavior:"instant"});
   navClose(); navMark();
+  if(id === "settings") txHideLoad();
 }
 /* ===== yagona menyu ===== */
 const ICONS = {
@@ -3036,7 +3065,8 @@ function cargoCard(d){
   const pick = (d.status==="pickup" && canPick) ? `<label class="chk pick"><input type="checkbox" data-id="${d.id}" onchange="togglePick(${d.id},this)"></label>` : `<span class="chk pick"></span>`;
   return `<div class="item" id="d${d.id}">
     <div class="row1">${pick}<button class="trk" style="flex:1" onclick="copyTrack('${esc(d.track)}')">${esc(d.track)}</button>
-      <button class="who" onclick="openCustomer('${esc(d.customer_code)}')">${esc(d.customer_code)}</button></div>
+      <button class="who" onclick="openCustomer('${esc(d.customer_code)}')">${esc(d.customer_code)}</button>
+      <button class="rasg" aria-label="Qayta biriktirish" onclick="openReassign(${d.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button></div>
     <div class="nm" style="margin-top:6px;font-size:15px;font-weight:600">${esc(d.customer_name)} <a style="color:var(--blue);text-decoration:none;font-weight:600" href="tel:+${esc(d.customer_phone)}">${esc(fmtPhone(d.customer_phone))}</a></div>
     <div class="chips">${(d.products||[]).map(p=>`<span class="chip">${esc(p.type)} × ${Number(p.qty)||1}</span>`).join("")}<span id="wt${d.id}">${wtHtml(d)}</span><button class="chip" style="border:0;cursor:pointer" onclick="lblOne(${d.id})">${ico("qr",14)} Stiker</button>${d.punkt?`<span class="chip">${ico("pin",14)}${esc(d.punkt)}</span>`:""}${d.confiscated?`<span class="chip" style="background:#FDE8E8;color:#C62828">Musodara</span>`:""}</div>
     ${d.note?`<div class="note-line">${esc(d.note)}</div>`:""}
@@ -3244,6 +3274,37 @@ async function orDelAll(){
   try{ const r = await rpc("admin_orphan_delete", {p_token:token, p_all:true}); toast(r.deleted + " ta o'chirildi"); loadOrphans(true); }catch(e){ handleErr(e); }
 }
 
+/* ====== Yukni qayta biriktirish ====== */
+let rasId = null, rasCur = null;
+async function openReassign(id){
+  rasId = id; rasCur = null; $("rasCode").value = ""; $("rasMsg").textContent = ""; $("rasInfo").textContent = "Yuklanmoqda...";
+  $("rasBack").style.display = "flex";
+  try{ const r = await rpc("admin_reassign_info", {p_token:token, p_id:id}); rasCur = r;
+    $("rasInfo").innerHTML = `<b>${esc(r.track)}</b><br>Hozir: <b>${esc(r.code)}</b> · ${esc(r.name)} · ${esc(fmtPhone(r.phone))}`;
+  }catch(e){ rasClose(); handleErr(e); }
+}
+function rasClose(){ $("rasBack").style.display = "none"; }
+async function rasGo(){
+  const code = $("rasCode").value.trim(); if(!rasCur) return;
+  if(!code){ $("rasMsg").textContent = "Yangi mijoz kodini yozing"; return; }
+  if(!confirm(rasCur.track + "\n" + rasCur.code + " → " + code.toUpperCase() + "\n\nRostdan ham biriktirilsinmi?")) return;
+  $("rasBtn").disabled = true;
+  try{ const r = await rpc("admin_reassign", {p_token:token, p_id:rasId, p_code:code});
+    rasClose(); lsClear(); toast("Biriktirildi: " + r.code + " · " + r.name);
+    const d = findCargo(rasId); if(d){ d.customer_code = r.code; d.customer_name = r.name; d.customer_phone = r.phone; const el = $("d"+rasId); if(el){ const t = document.createElement("div"); t.innerHTML = cargoCard(d); el.replaceWith(t.firstElementChild); } }
+  }catch(e){ $("rasMsg").textContent = (e && e.message) || "Xatolik"; }
+  $("rasBtn").disabled = false;
+}
+/* ====== Taksini yashirish ====== */
+async function txHideLoad(){
+  try{ const h = await rpc("tx_hidden_get", {}); txHidden = h === true; txHideDraw(); }catch(e){}
+}
+let txHidden = false;
+function txHideDraw(){ const e = $("txHideSw"); if(e) e.checked = txHidden; const t = $("txHideTxt"); if(t) t.textContent = txHidden ? "Hozir mijozlarga ko'rinmaydi" : "Hozir mijozlarga ko'rinadi"; }
+async function txHideSet(v){
+  try{ await rpc("admin_tx_hidden", {p_token:token, p_hidden:v}); txHidden = v; toast(v ? "Taksi mijozlardan yashirildi" : "Taksi mijozlarga ko'rinadi"); }catch(e){ handleErr(e); }
+  txHideDraw();
+}
 /* ====== Mijoz to'lovlari ====== */
 function setPayDot(n){ ["payDot","payDot2"].forEach(i=>{ const e = $(i); if(!e) return; e.textContent = n; e.classList.toggle("show", n > 0); e.style.display = n > 0 ? "grid" : "none"; }); }
 async function checkPay(){ if(!token || !CONFIGURED) return; try{ const r = await rpc("admin_payments", {p_token:token}); setPayDot((r.pending||[]).length); return r; }catch(e){} }
@@ -3264,9 +3325,12 @@ async function viewReceipt(id, btn){
   btn.disabled = true; const o = btn.textContent; btn.textContent = "Yuklanmoqda...";
   try{ const d = await rpc("admin_payment_receipt", {p_token:token, p_id:id});
     if(!d){ btn.textContent = "Chek yo'q"; return; }
-    const im = document.createElement("img"); im.src = d; im.style.cssText = "width:100%;margin-top:8px;border-radius:10px;border:1px solid #dde3ee";
+    const wrap = document.createElement("div"), im = document.createElement("img");
+    im.src = d; im.style.cssText = "display:block;max-width:100%;max-height:130px;margin-top:8px;border-radius:10px;border:1px solid #dde3ee;cursor:zoom-in";
     im.onclick = ()=>{ const w = window.open(); if(w){ w.document.write('<body style="margin:0;background:#000"><img src="'+d+'" style="width:100%">'); } };
-    btn.replaceWith(im);
+    btn.disabled = false; btn.textContent = "Chekni yashirish"; wrap.appendChild(im);
+    btn.onclick = ()=>{ const h = wrap.style.display === "none"; wrap.style.display = h ? "" : "none"; btn.textContent = h ? "Chekni yashirish" : "Chekni ko'rish"; };
+    btn.after(wrap); return;
   }catch(e){ btn.disabled = false; btn.textContent = o; handleErr(e); }
 }
 async function payDecide(id, ok){
@@ -3330,6 +3394,7 @@ function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(
 async function openReport(){
   show("report");
   try{ const r = await rpc("admin_rates", {p_token:token}); $("rtSell").value = r.sell; $("rtCost").value = r.cost; $("rtUsd").value = r.usd; }catch(e){ handleErr(e); }
+  try{ const t = await rpc("admin_tariffs", {p_token:token}); $("tfAvto").value = t.avto || ""; $("tfAvia").value = t.avia || ""; $("tfVava").value = t.vava || ""; $("tfTp").value = t.tp || ""; }catch(e){ /* SQL 51 hali yuklanmagan */ }
   drawPeriods(); loadReport();
 }
 function drawPeriods(){
@@ -3341,6 +3406,12 @@ async function saveRates(){
   if(!isFinite(sell) || !isFinite(cost) || sell < 0 || cost < 0){ toast("Narxni raqam bilan kiriting", true); return; }
   if(!isFinite(usd) || usd < 1){ toast("Dollar kursini kiriting (masalan 12000)", true); return; }
   try{ await rpc("admin_set_rates", {p_token:token, p_sell:sell, p_cost:cost, p_usd:usd}); toast("Saqlandi: " + money(sell) + " / " + money(cost) + " · 1$ = " + somN(usd)); }catch(e){ handleErr(e); }
+}
+async function saveTariffs(){
+  const g = id => { const v = String($(id).value).replace(",",".").trim(); return v === "" ? null : +v; };
+  const a = [g("tfAvto"), g("tfAvia"), g("tfVava"), g("tfTp")];
+  if(a.some(x=>x !== null && (!isFinite(x) || x < 0))){ toast("Narxni raqam bilan kiriting", true); return; }
+  try{ await rpc("admin_set_tariffs", {p_token:token, p_avto:a[0], p_avia:a[1], p_vava:a[2], p_tp:a[3]}); toast("Tariflar saqlandi"); openReport(); }catch(e){ handleErr(e); }
 }
 /* erkin davr: ikki sana */
 function rpCustom(){
@@ -3561,7 +3632,7 @@ function xlTransportItems(){
   (xl.byCode || []).forEach(r=>{
     const track = String(r[ti] ?? "").trim(), v = String(r[ri] ?? "").toUpperCase();
     if(!track) return;
-    if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) out.push({track,t:"avia"}); else if(/AVTO|АВТО|CAR|MASHINA/.test(v)) out.push({track,t:"avto"});
+    if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) out.push({track,t:"avia"}); else if(/VAVA|ВАВА/.test(v)) out.push({track,t:"vava"}); else if(/(^|[^A-Z])TP([^A-Z]|$)|ТП/.test(v)) out.push({track,t:"tp"}); else if(/AVTO|АВТО|CAR|MASHINA/.test(v)) out.push({track,t:"avto"});
   });
   return out;
 }

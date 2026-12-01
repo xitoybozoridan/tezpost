@@ -853,7 +853,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button onclick="openSoc()"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></span>Ijtimoiy tarmoqlar<span class="arrow">›</span></button>
     <button class="danger" onclick="logout()"><span class="mi"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span>Chiqish</button>
   </div>
-  <div class="ver" onclick="diagTap()">TezPost Cargo · v23</div>
+  <div class="ver" onclick="diagTap()">TezPost Cargo · v24</div>
 </main>
 
 <!-- ===== DEKLARATSIYA ===== -->
@@ -1805,7 +1805,7 @@ function stIcon(d){
 function stepsHtml(d){
   const cur = STEP_IDX[d.status] != null ? STEP_IDX[d.status] : 0;
   const icons = [SP_PATH.wait, SP_PATH.box, d.transport === "avia" ? SP_PATH.avia : SP_PATH.avto, (d.status === "uz" || d.status === "pickup" || d.status === "done") ? SP_PATH.pin : SP_PATH.sort, SP_PATH.ready, SP_PATH.done];
-  const names = ["Kutilmoqda", "Xitoy omborida", d.transport === "avia" ? "Avia: yo'lda" : "Avto: yo'lda", d.status === "uz" || d.status === "pickup" || d.status === "done" ? "Punktga yetkazilmoqda" : "Saralanmoqda", "Punktda", "Topshirildi"];
+  const names = ["Kutilmoqda", "Xitoy omborida", d.transport === "avia" ? "Avia: yo'lda" : d.transport === "vava" ? "VAVA: yo'lda" : d.transport === "tp" ? "TP: yo'lda" : "Avto: yo'lda", d.status === "uz" || d.status === "pickup" || d.status === "done" ? "Punktga yetkazilmoqda" : "Saralanmoqda", "Punktda", "Topshirildi"];
   return '<div class="steps6" role="img" aria-label="' + esc(names[cur]) + '">' + icons.map((ic, k)=>
     (k ? '<b class="sl ' + (k <= cur ? "dn" : "") + '"></b>' : "") + '<i class="sp ' + (k < cur ? "dn" : k === cur ? "cur" : "") + '" title="' + esc(names[k]) + '">' + ic + '</i>').join("") + '</div>';
 }
@@ -1907,7 +1907,7 @@ function itemHtml(d){
     <div class="top"><div class="trkw"><div class="trk">${esc(d.track)}</div><button type="button" class="cpy" aria-label="Trek-kodni nusxalash" onclick="copyTrack(event,'${esc(d.track)}')">${COPY_IC}</button></div><span class="st ${esc(d.status)}">${stIcon(d)}${esc(STATUS[d.status]||d.status)}</span></div>
     ${stepsHtml(d)}
     <div class="chips">${(d.products||[]).map(p=>`<span class="chip">${esc(p.type)} × ${Number(p.qty)||1}</span>`).join("")}</div>
-    ${d.note?`<div class="note-line">${esc(d.note)}</div>`:""}
+    ${d.note && d.note !== "Admin biriktirdi" ? `<div class="note-line">${esc(d.note)}</div>` : ""}
     ${d.weight_kg != null ? `<div class="wline"><span>⚖ ${Math.round(d.weight_kg*1000)/1000} kg</span><span>${Math.round(Number(d.amount)*Number(d.rate||0)).toLocaleString("en-US").replace(/,/g," ")} so'm</span><span class="pd ${d.paid?"yes":"no"}">${d.paid?"To'langan":d.pay_pending?"Tekshirilmoqda":"To'lanmagan"}</span></div>` : ""}
     <div class="when">${when(d.created_at)}</div></div></div>`;
 }
@@ -2001,8 +2001,11 @@ function txQuote(lat, lng){
   const dist = Math.round(R*2*Math.asin(Math.sqrt(a))*tx.road*10)/10;
   return {dist, fare: Math.max(tx.min_price, Math.ceil(dist*tx.km_price/500)*500)};
 }
+let txHid = false;
 async function loadTxCard(){
   if(!token || !CONFIGURED) return;
+  try{ txHid = (await rpc("tx_hidden_get", {})) === true; }catch(e){ txHid = false; }
+  if(txHid){ tx = null; drawTxCard(); return; }
   try{ tx = await rpc("tx_state", {p_token:token}); txOff = tx.now*1000 - Date.now(); }catch(e){ return; }
   drawTxCard();
 }
@@ -2014,6 +2017,7 @@ function drawTxCard(){
   el.innerHTML = `<button class="qcard txq2" onclick="openTaxi()"><span class="qi q-car"><svg viewBox="1.5 3.5 29 26"><path class="car-road" d="M2 27.5h28" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round"/><g class="car-body"><rect x="12.5" y="6.2" width="7" height="3" rx="1.2" fill="#FFD23F"/><path d="M3.5 21.5v-3.2c0-1.1.7-2 1.7-2.3l3-.9 3-4.4c.5-.7 1.3-1.1 2.1-1.1h6.3c.9 0 1.7.4 2.2 1.1l2.7 3.7 2.4.7c1.1.3 1.8 1.3 1.8 2.4v4.1c0 .6-.5 1.1-1.1 1.1H4.6c-.6 0-1.1-.5-1.1-1.1z" fill="#fff"/><path d="M11.4 15.8l2.2-3.2c.2-.3.5-.4.8-.4H16v3.6zM17.6 12.2h1.6c.3 0 .6.1.8.4l2.3 3.2h-4.7z" fill="#9CC4FF"/><circle class="car-wheel" cx="9.5" cy="22.6" r="3.2" fill="#14284F"/><circle cx="9.5" cy="22.6" r="1.2" fill="#fff"/><circle class="car-wheel" cx="22.5" cy="22.6" r="3.2" fill="#14284F"/><circle cx="22.5" cy="22.6" r="1.2" fill="#fff"/></g></svg></span><b>Uyga yetkazish</b>${act ? `<small>${esc(TX_ST[act.status])}</small>` : ""}</button>`;
 }
 async function openTaxi(){
+  if(txHid){ toast("Uyga yetkazish vaqtincha yopilgan"); return; }
   show("taxi"); drawTaxi();
   try{ tx = await rpc("tx_state", {p_token:token}); txOff = tx.now*1000 - Date.now(); }catch(e){ handleErr(e, e.offline); }
   if(!tx) return;
