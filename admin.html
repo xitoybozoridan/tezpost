@@ -3394,7 +3394,7 @@ function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(
 async function openReport(){
   show("report");
   try{ const r = await rpc("admin_rates", {p_token:token}); $("rtSell").value = r.sell; $("rtCost").value = r.cost; $("rtUsd").value = r.usd; }catch(e){ handleErr(e); }
-  try{ const t = await rpc("admin_tariffs", {p_token:token}); $("tfAvto").value = t.avto || ""; $("tfAvia").value = t.avia || ""; $("tfVava").value = t.vava || ""; $("tfTp").value = t.tp || ""; }catch(e){ /* SQL 51 hali yuklanmagan */ }
+  try{ const t = await rpc("admin_rate_tariffs", {p_token:token}); $("tfAvto").value = t.avto || ""; $("tfAvia").value = t.avia || ""; $("tfVava").value = t.vava || ""; $("tfTp").value = t.tp || ""; }catch(e){ /* SQL 51 hali yuklanmagan */ }
   drawPeriods(); loadReport();
 }
 function drawPeriods(){
@@ -3411,7 +3411,7 @@ async function saveTariffs(){
   const g = id => { const v = String($(id).value).replace(",",".").trim(); return v === "" ? null : +v; };
   const a = [g("tfAvto"), g("tfAvia"), g("tfVava"), g("tfTp")];
   if(a.some(x=>x !== null && (!isFinite(x) || x < 0))){ toast("Narxni raqam bilan kiriting", true); return; }
-  try{ await rpc("admin_set_tariffs", {p_token:token, p_avto:a[0], p_avia:a[1], p_vava:a[2], p_tp:a[3]}); toast("Tariflar saqlandi"); openReport(); }catch(e){ handleErr(e); }
+  try{ await rpc("admin_set_rate_tariffs", {p_token:token, p_avto:a[0], p_avia:a[1], p_vava:a[2], p_tp:a[3]}); toast("Tariflar saqlandi"); openReport(); }catch(e){ handleErr(e); }
 }
 /* erkin davr: ikki sana */
 function rpCustom(){
