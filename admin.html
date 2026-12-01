@@ -706,15 +706,7 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <button class="go" style="height:46px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF9322,#F26A00);color:#fff;font-weight:800" onclick="saveRates()">Saqlash</button>
       </div>
       <div class="info" style="margin:8px 0 0">Yangi narx faqat keyin tortiladigan yuklarga ta'sir qiladi. Eski yuklar o'z narxida qoladi.</div>
-      <span class="lbl" style="margin-top:14px">Tariflar ($ / kg) — Excel'dagi "Reys" ustuniga qarab o'zi tanlanadi</span>
-      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">Avto</span><input id="tfAvto" inputmode="decimal" class="xsel" style="padding:0 12px"></div>
-        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">Avia</span><input id="tfAvia" inputmode="decimal" class="xsel" style="padding:0 12px" placeholder="narx"></div>
-        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">VAVA</span><input id="tfVava" inputmode="decimal" class="xsel" style="padding:0 12px" placeholder="narx"></div>
-        <div style="flex:1;min-width:90px"><span class="lbl" style="margin:0 0 4px">TP</span><input id="tfTp" inputmode="decimal" class="xsel" style="padding:0 12px"></div>
-        <button class="go" style="height:46px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF9322,#F26A00);color:#fff;font-weight:800" onclick="saveTariffs()">Saqlash</button>
-      </div>
-      <div class="info" style="margin:8px 0 0">Narxi kiritilmagan tarif (Avia/VAVA) Avto narxida hisoblanadi. Reys ustunida AVIA-…, VAVA-…, TP-… yoki AVTO-… yozilgan bo'lsa, shu tarif narxi qo'yiladi.</div>
+      <div class="info" style="margin:8px 0 0">Avia va TP narxi: Sozlamalar → Manzil va tariflar ichidagi tarifning «Narx va muddat» matnidan olinadi (masalan «7.48$»). Excel'dagi Reys: AVIA → Avia, VAVA yoki TP → TP, AVTO → Avto (yuqoridagi sotish narxi).</div>
     </div>
     <div class="pchips" id="rpChips"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px"><button class="go" onclick="expReport(false)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#22A862,#127A45)">⬇ Excel (hisob-kitob)</button><button class="go" onclick="expReport(true)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#3B7BD8,#0B4DB5)">⎙ PDF</button></div>
@@ -865,7 +857,6 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <option value="">O'zgartirmaslik</option>
         <option value="avto">Avto</option>
         <option value="avia">Avia</option>
-        <option value="vava">VAVA</option>
         <option value="tp">TP</option>
       </select>
     </div>
@@ -3394,7 +3385,6 @@ function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(
 async function openReport(){
   show("report");
   try{ const r = await rpc("admin_rates", {p_token:token}); $("rtSell").value = r.sell; $("rtCost").value = r.cost; $("rtUsd").value = r.usd; }catch(e){ handleErr(e); }
-  try{ const t = await rpc("admin_rate_tariffs", {p_token:token}); $("tfAvto").value = t.avto || ""; $("tfAvia").value = t.avia || ""; $("tfVava").value = t.vava || ""; $("tfTp").value = t.tp || ""; }catch(e){ /* SQL 51 hali yuklanmagan */ }
   drawPeriods(); loadReport();
 }
 function drawPeriods(){
@@ -3406,12 +3396,6 @@ async function saveRates(){
   if(!isFinite(sell) || !isFinite(cost) || sell < 0 || cost < 0){ toast("Narxni raqam bilan kiriting", true); return; }
   if(!isFinite(usd) || usd < 1){ toast("Dollar kursini kiriting (masalan 12000)", true); return; }
   try{ await rpc("admin_set_rates", {p_token:token, p_sell:sell, p_cost:cost, p_usd:usd}); toast("Saqlandi: " + money(sell) + " / " + money(cost) + " · 1$ = " + somN(usd)); }catch(e){ handleErr(e); }
-}
-async function saveTariffs(){
-  const g = id => { const v = String($(id).value).replace(",",".").trim(); return v === "" ? null : +v; };
-  const a = [g("tfAvto"), g("tfAvia"), g("tfVava"), g("tfTp")];
-  if(a.some(x=>x !== null && (!isFinite(x) || x < 0))){ toast("Narxni raqam bilan kiriting", true); return; }
-  try{ await rpc("admin_set_rate_tariffs", {p_token:token, p_avto:a[0], p_avia:a[1], p_vava:a[2], p_tp:a[3]}); toast("Tariflar saqlandi"); openReport(); }catch(e){ handleErr(e); }
 }
 /* erkin davr: ikki sana */
 function rpCustom(){
@@ -3555,7 +3539,7 @@ async function xlLoad(inp){
     $("xlInfo").textContent = f.name + " · " + xl.rows.length + " ta qator";
     $("xlStep2").style.display = "block"; $("xlMore").style.display = ""; xlRun(); $("xlCode").focus();
     rpc("admin_rates", {p_token:token}).then(r=>{ xl.rates = r; xlRun(); }).catch(()=>{});
-    rpc("admin_rate_tariffs", {p_token:token}).then(t=>{ xl.tf = t; xlRun(); }).catch(()=>{});
+    rpc("admin_tariffs", {p_token:token}).then(list=>{ const g = nm => { const t = (list||[]).find(x=>String(x.name||"").trim().toLowerCase() === nm); const m = t && String(t.info||"").match(/(\d+(?:[.,]\d+)?)\s*\$/); return m ? parseFloat(m[1].replace(",",".")) : 0; }; xl.tf = {avia:g("avia"), tp:g("tp")}; xlRun(); }).catch(()=>{});
   }catch(e){ $("xlInfo").textContent = "Fayl tanlanmagan"; toast(e.message || "Faylni o'qib bo'lmadi", true); }
 }
 const xlNorm = v => String(v ?? "").trim().replace(/\s+/g,"").replace(/\.0+$/,"").toUpperCase();
@@ -3630,7 +3614,7 @@ async function setTransport(items){
 function xlTfOf(v){
   v = String(v ?? "").toUpperCase();
   if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) return "avia";
-  if(/VAVA|ВАВА/.test(v)) return "vava";
+  if(/VAVA|ВАВА/.test(v)) return "tp";
   if(/(^|[^A-Z])TP([^A-Z]|$)|ТП/.test(v)) return "tp";
   if(/AVTO|АВТО|CAR|MASHINA/.test(v)) return "avto";
   return "";
@@ -3676,12 +3660,12 @@ function xlSyncPanel(byCode, si){
   if(wi >= 0 && n){
     let kg = 0, cntW = 0; byCode.forEach(r=>{ const v = parseFloat(String(r[wi] ?? "").replace(",",".")); if(isFinite(v) && v > 0){ kg += v; cntW++; } });
     const R = xl.rates, kgS = (Math.round(kg*1000)/1000).toString();
-    const ri = xlReysCol(), TF = xl.tf || {}, NM = {avto:"Avto", avia:"Avia", vava:"VAVA", tp:"TP"};
+    const ri = xlReysCol(), TF = xl.tf || {}, NM = {avto:"Avto", avia:"Avia", tp:"TP (VAVA)"};
     const per = {}; let tot = 0;
     if(R) byCode.forEach(r=>{ const v = parseFloat(String(r[wi] ?? "").replace(",",".")); if(!(isFinite(v) && v > 0)) return;
       const t = ri >= 0 ? (xlTfOf(r[ri]) || "avto") : "avto"; const pr = (t !== "avto" && +TF[t] > 0) ? +TF[t] : R.sell;
       const o = per[t] || (per[t] = {n:0, kg:0, pr, usd:0}); o.n++; o.kg += v; o.usd += v * pr; tot += v * pr; });
-    const lines = Object.keys(per).map(t=>`${NM[t]}: ${per[t].n} ta · ${Math.round(per[t].kg*1000)/1000} kg × ${per[t].pr}$`).join("<br>");
+    const lines = Object.keys(per).map(t=>`${NM[t]}: ${per[t].n} ta · ${Math.round(per[t].kg*1000)/1000} kg × ${per[t].pr}$` + (t !== "avto" && !(+TF[t] > 0) ? ` <span style="color:#C62828">(${xl.tf ? "tarif ro'yxatida narxi yo'q" : "tarif yuklanmadi"})</span>` : "")).join("<br>");
     sumH = `<div class="hoinfo" style="margin:10px 0 0;font-size:14.5px;line-height:1.6;background:var(--blue-soft);border-radius:12px;padding:10px 12px">Og'irligi bor: <b>${cntW} ta</b> · jami <b>${kgS} kg</b>`
       + (R && cntW ? `<br>Mijozdan olinadi: <b>${somN(tot * R.usd)}</b> <span style="color:var(--muted)">(1$ = ${somN(R.usd)})</span><br><span style="color:var(--muted)">${lines}</span>` + (ri < 0 ? `<br><span style="color:#C62828">Reys ustuni topilmadi — hammasi Avto narxida</span>` : "") : "")
       + (cntW < n ? `<br><span style="color:var(--muted)">Og'irligi yo'q: ${n - cntW} ta</span>` : "") + `</div>`;
