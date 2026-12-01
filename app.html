@@ -853,7 +853,7 @@ try{var _t=localStorage.getItem("tp_theme");if(_t==="dark")document.documentElem
     <button onclick="openSoc()"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></span>Ijtimoiy tarmoqlar<span class="arrow">›</span></button>
     <button class="danger" onclick="logout()"><span class="mi"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span>Chiqish</button>
   </div>
-  <div class="ver" onclick="diagTap()">TezPost Cargo · v24</div>
+  <div class="ver" onclick="diagTap()">TezPost Cargo · v25</div>
 </main>
 
 <!-- ===== DEKLARATSIYA ===== -->
@@ -1627,8 +1627,9 @@ function setAddrOpen(v, animate){
   }
 }
 function toggleAddr(){ setAddrOpen(!addrOpen, true); }
+function addrList(){ return (addrs || []).filter(x=>x.address || x.receiver || x.phone || x.zip); }
 function drawAddr(){
-  const list = addrs || [], t = list[addrSel], box = $("addrCard");
+  const list = addrList(), t = list[addrSel], box = $("addrCard");
   const H = `<button class="ahead" onclick="toggleAddr()"><span class="aic">${PIN_IC}</span><b>Xitoy manzilingiz</b>${CHEV}</button>`;
   let inner;
   if(!t) inner = '<div class="aempty">Manzil hali kiritilmagan. Tez orada qo\'shiladi.</div>';
@@ -1645,18 +1646,18 @@ function drawAddr(){
   if($("abi").dataset.h !== inner){ $("abi").innerHTML = inner; $("abi").dataset.h = inner; }
 }
 async function copyRow(btn, key){
-  const t = (addrs||[])[addrSel]; if(!t) return;
+  const t = addrList()[addrSel]; if(!t) return;
   if(await copyText(t[key])){ btn.classList.add("ok"); btn.innerHTML = OK_SVG; setTimeout(()=>{ btn.classList.remove("ok"); btn.innerHTML = COPY_SVG; }, 1400); toast("Nusxa olindi"); }
   else toast("Nusxa olib bo'lmadi", true);
 }
 async function copyAll(btn){
-  const t = (addrs||[])[addrSel]; if(!t) return;
+  const t = addrList()[addrSel]; if(!t) return;
   const txt = ADDR_ROWS.filter(r=>t[r[0]]).map(r=>t[r[0]]).join("\n");
   if(await copyText(txt)) toast("Hammasi nusxa olindi"); else toast("Nusxa olib bo'lmadi", true);
 }
 function refreshAddr(){
   if(addrs) drawAddr(); else if(!$("abody")){ $("addrCard").innerHTML = `<button class="ahead" onclick="toggleAddr()"><span class="aic">${PIN_IC}</span><b>Xitoy manzilingiz</b>${CHEV}</button><div class="abody" id="abody" style="height:0"><div class="abi" id="abi"><div class="skel"></div></div></div>`; }
-  loadAddrs().then(()=>{ if(addrSel >= (addrs||[]).length) addrSel = 0; drawAddr(); });
+  loadAddrs().then(()=>{ if(addrSel >= addrList().length) addrSel = 0; drawAddr(); });
 }
 function closeTariffs(){ $("tariffBack").classList.remove("show"); }
 
