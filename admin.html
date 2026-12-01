@@ -3555,6 +3555,7 @@ async function xlLoad(inp){
     $("xlInfo").textContent = f.name + " · " + xl.rows.length + " ta qator";
     $("xlStep2").style.display = "block"; $("xlMore").style.display = ""; xlRun(); $("xlCode").focus();
     rpc("admin_rates", {p_token:token}).then(r=>{ xl.rates = r; xlRun(); }).catch(()=>{});
+    rpc("admin_rate_tariffs", {p_token:token}).then(t=>{ xl.tf = t; xlRun(); }).catch(()=>{});
   }catch(e){ $("xlInfo").textContent = "Fayl tanlanmagan"; toast(e.message || "Faylni o'qib bo'lmadi", true); }
 }
 const xlNorm = v => String(v ?? "").trim().replace(/\s+/g,"").replace(/\.0+$/,"").toUpperCase();
@@ -3626,13 +3627,27 @@ function xlMapSet(v, st){ xl.map[v] = st; try{ const m = JSON.parse(localStorage
 async function setTransport(items){
   for(let i=0;i<items.length;i+=2000) await rpc("admin_set_transport", {p_token:token, p_items:items.slice(i,i+2000)});
 }
+function xlTfOf(v){
+  v = String(v ?? "").toUpperCase();
+  if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) return "avia";
+  if(/VAVA|ВАВА/.test(v)) return "vava";
+  if(/(^|[^A-Z])TP([^A-Z]|$)|ТП/.test(v)) return "tp";
+  if(/AVTO|АВТО|CAR|MASHINA/.test(v)) return "avto";
+  return "";
+}
+function xlReysCol(){
+  let ri = xl.head.findIndex(h=>/reys|рейс|flight|transport|tarif|тариф|тип/i.test(h));
+  if(ri >= 0) return ri;
+  const rows = (xl.byCode && xl.byCode.length ? xl.byCode : xl.rows).slice(0, 200); let best = -1, bn = 0;
+  xl.head.forEach((h, i)=>{ const n = rows.filter(r=>xlTfOf(r[i])).length; if(n > bn){ bn = n; best = i; } });
+  return bn >= Math.max(3, rows.length * 0.3) ? best : -1;
+}
 function xlTransportItems(){
-  const ri = xl.head.findIndex(h=>/reys|рейс|flight|transport/i.test(h)); if(ri < 0) return [];
+  const ri = xlReysCol(); if(ri < 0) return [];
   const ti = +$("xlTrkCol").value, out = [];
   (xl.byCode || []).forEach(r=>{
-    const track = String(r[ti] ?? "").trim(), v = String(r[ri] ?? "").toUpperCase();
-    if(!track) return;
-    if(/AVIA|АВИА|AIR|SAMOLYOT/.test(v)) out.push({track,t:"avia"}); else if(/VAVA|ВАВА/.test(v)) out.push({track,t:"vava"}); else if(/(^|[^A-Z])TP([^A-Z]|$)|ТП/.test(v)) out.push({track,t:"tp"}); else if(/AVTO|АВТО|CAR|MASHINA/.test(v)) out.push({track,t:"avto"});
+    const track = String(r[ti] ?? "").trim(), t = xlTfOf(r[ri]);
+    if(track && t) out.push({track,t});
   });
   return out;
 }
@@ -3661,8 +3676,14 @@ function xlSyncPanel(byCode, si){
   if(wi >= 0 && n){
     let kg = 0, cntW = 0; byCode.forEach(r=>{ const v = parseFloat(String(r[wi] ?? "").replace(",",".")); if(isFinite(v) && v > 0){ kg += v; cntW++; } });
     const R = xl.rates, kgS = (Math.round(kg*1000)/1000).toString();
+    const ri = xlReysCol(), TF = xl.tf || {}, NM = {avto:"Avto", avia:"Avia", vava:"VAVA", tp:"TP"};
+    const per = {}; let tot = 0;
+    if(R) byCode.forEach(r=>{ const v = parseFloat(String(r[wi] ?? "").replace(",",".")); if(!(isFinite(v) && v > 0)) return;
+      const t = ri >= 0 ? (xlTfOf(r[ri]) || "avto") : "avto"; const pr = (t !== "avto" && +TF[t] > 0) ? +TF[t] : R.sell;
+      const o = per[t] || (per[t] = {n:0, kg:0, pr, usd:0}); o.n++; o.kg += v; o.usd += v * pr; tot += v * pr; });
+    const lines = Object.keys(per).map(t=>`${NM[t]}: ${per[t].n} ta · ${Math.round(per[t].kg*1000)/1000} kg × ${per[t].pr}$`).join("<br>");
     sumH = `<div class="hoinfo" style="margin:10px 0 0;font-size:14.5px;line-height:1.6;background:var(--blue-soft);border-radius:12px;padding:10px 12px">Og'irligi bor: <b>${cntW} ta</b> · jami <b>${kgS} kg</b>`
-      + (R && cntW ? `<br>Mijozdan olinadi: <b>${somN(kg * R.sell * R.usd)}</b> <span style="color:var(--muted)">(${R.sell}$ × ${kgS} kg × ${somN(R.usd)})</span>` : "")
+      + (R && cntW ? `<br>Mijozdan olinadi: <b>${somN(tot * R.usd)}</b> <span style="color:var(--muted)">(1$ = ${somN(R.usd)})</span><br><span style="color:var(--muted)">${lines}</span>` + (ri < 0 ? `<br><span style="color:#C62828">Reys ustuni topilmadi — hammasi Avto narxida</span>` : "") : "")
       + (cntW < n ? `<br><span style="color:var(--muted)">Og'irligi yo'q: ${n - cntW} ta</span>` : "") + `</div>`;
   }
   box.innerHTML = `<div class="scanbox" style="margin-top:12px"><span class="lbl">3. TezPost'ni avtomatik yangilash · ${n} ta yuk</span>
