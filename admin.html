@@ -706,7 +706,7 @@ html[data-view=pc] .xsy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px
         <button class="go" style="height:46px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF9322,#F26A00);color:#fff;font-weight:800" onclick="saveRates()">Saqlash</button>
       </div>
       <div class="info" style="margin:8px 0 0">Yangi narx faqat keyin tortiladigan yuklarga ta'sir qiladi. Eski yuklar o'z narxida qoladi.</div>
-      <div class="info" style="margin:8px 0 0">Avia va TP narxi: Sozlamalar → Manzil va tariflar ichidagi tarifning «Narx va muddat» matnidan olinadi (masalan «7.48$»). Excel'dagi Reys: AVIA → Avia, VAVA yoki TP → TP, AVTO → Avto (yuqoridagi sotish narxi).</div>
+      <div class="info" style="margin:8px 0 0">Avia va TP narxi: Sozlamalar → Manzil va tariflar ichidagi tarifning «Narx va muddat» matnidan olinadi (masalan «7.48$»). Excel'dagi Reys: AVIA → Avia, VAVA yoki TP → TP, AVTO → Avto. Hamma narx tarif ro'yxatidan olinadi (yuqoridagi «Mijozga (sotish)» faqat tarifda narx yozilmagan bo'lsa ishlatiladi).</div>
     </div>
     <div class="pchips" id="rpChips"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px"><button class="go" onclick="expReport(false)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#22A862,#127A45)">⬇ Excel (hisob-kitob)</button><button class="go" onclick="expReport(true)" style="height:40px;padding:0 12px;border:0;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#3B7BD8,#0B4DB5)">⎙ PDF</button></div>
@@ -3543,7 +3543,7 @@ async function xlLoad(inp){
     $("xlInfo").textContent = f.name + " · " + xl.rows.length + " ta qator";
     $("xlStep2").style.display = "block"; $("xlMore").style.display = ""; xlRun(); $("xlCode").focus();
     rpc("admin_rates", {p_token:token}).then(r=>{ xl.rates = r; xlRun(); }).catch(()=>{});
-    rpc("admin_tariffs", {p_token:token}).then(list=>{ const g = nm => { const t = (list||[]).find(x=>String(x.name||"").trim().toLowerCase() === nm); const m = t && String(t.info||"").match(/(\d+(?:[.,]\d+)?)\s*\$/); return m ? parseFloat(m[1].replace(",",".")) : 0; }; xl.tf = {avia:g("avia"), tp:g("tp")}; xlRun(); }).catch(()=>{});
+    rpc("admin_tariffs", {p_token:token}).then(list=>{ const g = nm => { const t = (list||[]).find(x=>String(x.name||"").trim().toLowerCase() === nm); const inf = t ? String(t.info||"") : ""; const m = inf.match(/(\d+(?:[.,]\d+)?)\s*\$/) || inf.match(/^\s*(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[1].replace(",",".")) : 0; }; xl.tf = {avto:g("avto"), avia:g("avia"), tp:g("tp")}; xlRun(); }).catch(()=>{});
   }catch(e){ $("xlInfo").textContent = "Fayl tanlanmagan"; toast(e.message || "Faylni o'qib bo'lmadi", true); }
 }
 const xlNorm = v => String(v ?? "").trim().replace(/\s+/g,"").replace(/\.0+$/,"").toUpperCase();
@@ -3667,9 +3667,9 @@ function xlSyncPanel(byCode, si){
     const ri = xlReysCol(), TF = xl.tf || {}, NM = {avto:"Avto", avia:"Avia", tp:"TP (VAVA)"};
     const per = {}; let tot = 0;
     if(R) byCode.forEach(r=>{ const v = parseFloat(String(r[wi] ?? "").replace(",",".")); if(!(isFinite(v) && v > 0)) return;
-      const t = ri >= 0 ? (xlTfOf(r[ri]) || "avto") : "avto"; const pr = (t !== "avto" && +TF[t] > 0) ? +TF[t] : R.sell;
+      const t = ri >= 0 ? (xlTfOf(r[ri]) || "avto") : "avto"; const pr = +TF[t] > 0 ? +TF[t] : R.sell;
       const o = per[t] || (per[t] = {n:0, kg:0, pr, usd:0}); o.n++; o.kg += v; o.usd += v * pr; tot += v * pr; });
-    const lines = Object.keys(per).map(t=>`${NM[t]}: ${per[t].n} ta · ${Math.round(per[t].kg*1000)/1000} kg × ${per[t].pr}$` + (t !== "avto" && !(+TF[t] > 0) ? ` <span style="color:#C62828">(${xl.tf ? "tarif ro'yxatida narxi yo'q" : "tarif yuklanmadi"})</span>` : "")).join("<br>");
+    const lines = Object.keys(per).map(t=>`${NM[t]}: ${per[t].n} ta · ${Math.round(per[t].kg*1000)/1000} kg × ${per[t].pr}$` + (!(+TF[t] > 0) ? ` <span style="color:#C62828">(${xl.tf ? "tarif ro'yxatida narxi yo'q" : "tarif yuklanmadi"})</span>` : "")).join("<br>");
     sumH = `<div class="hoinfo" style="margin:10px 0 0;font-size:14.5px;line-height:1.6;background:var(--blue-soft);border-radius:12px;padding:10px 12px">Og'irligi bor: <b>${cntW} ta</b> · jami <b>${kgS} kg</b>`
       + (R && cntW ? `<br>Mijozdan olinadi: <b>${somN(tot * R.usd)}</b> <span style="color:var(--muted)">(1$ = ${somN(R.usd)})</span><br><span style="color:var(--muted)">${lines}</span>` + (ri < 0 ? `<br><span style="color:#C62828">Reys ustuni topilmadi — hammasi Avto narxida</span>` : "") : "")
       + (cntW < n ? `<br><span style="color:var(--muted)">Og'irligi yo'q: ${n - cntW} ta</span>` : "") + `</div>`;
